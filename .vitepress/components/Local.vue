@@ -1,12 +1,45 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, watch, nextTick } from 'vue';
 
 const videoUrl = ref('')
+const subsUrl = ref('')
+const subsTrack = ref(null);
 
-function getFile(e) {
-  const file = event.target.files[0];
-  const url = URL.createObjectURL(file)
-  videoUrl.value = url
+defineProps({
+  videoPlaybackLabel: {
+    required: true, // required: passed from localized .md files
+    type: String
+  },
+  subtitlesLabel: {
+    required: true, // required: passed from localized .md files
+    type: String
+  }
+})
+
+function getVideoFile(e) {
+  setFile(e, videoUrl)
+}
+
+function getSubsFile(e) {
+  setFile(e, subsUrl)
+}
+
+function setFile(e, targetRef) {
+  const file = e.target.files[0]
+  if (!file) return
+
+  targetRef.value = URL.createObjectURL(file)
+}
+
+watch(subsUrl, async (newUrl) => {
+async function enableCaptions(newUrl) {
+  await nextTick();
+
+  const trackEl = subsTrack.value;
+  if (!trackEl) return;
+
+  trackEl.src = newUrl;
+  trackEl.track.mode = 'showing';
 }
 
 onMounted(() => {
@@ -20,11 +53,22 @@ onMounted(() => {
 </script>
 <template>
   <div style="margin: 20px;">
-    <input style="" type="file" ref="file" @change="getFile($event)" />
+    <span>{{ videoPlaybackLabel }}</span><input style="" type="file" ref="file" @change="getVideoFile($event)" />
+  </div>
+   <div style="margin: 20px;">
+    <span>{{ subtitlesLabel }}</span><input style="" type="file" ref="file" accept=".vtt" @change="getSubsFile($event)" />
   </div>
 
   <div>
-    <video :src="videoUrl" style="width: 720px; height: 480px;" controls autoplay loop playsinline></video>
+    <video :src="videoUrl" style="width: 720px; height: 480px;" controls autoplay loop playsinline>
+      <track
+      ref="subsTrack"
+      kind="subtitles"
+      srclang="en"
+      label="English"
+      type="text/vtt"
+      >
+    </video>
   </div>
 </template>
 <style scoped>

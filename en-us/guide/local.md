@@ -13,4 +13,7 @@ The browser supports limited video formats, you may encounter no sound, black sc
 import Local from '../../.vitepress/components/Local.vue'
 </script>
 
-<Local />
+<Local
+videoPlaybackLabel="Video file : "
+subtitlesLabel="Subtitles file (Optional) .VTT format only : "
+/>

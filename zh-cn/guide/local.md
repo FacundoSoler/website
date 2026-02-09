@@ -15,4 +15,7 @@
 import Local from '../../.vitepress/components/Local.vue'
 </script>
 
-<Local />
+<Local
+videoPlaybackLabel="视频文件："
+subtitlesLabel="字幕文件（可选，仅支持 VTT 格式）"
+/>
