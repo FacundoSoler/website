@@ -32,6 +32,9 @@ function setFile(e, targetRef) {
 }
 
 watch(subsUrl, async (newUrl) => {
+  await enableCaptions(newUrl);
+});
+
 async function enableCaptions(newUrl) {
   await nextTick();
 
