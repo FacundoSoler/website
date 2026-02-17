@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, watch, nextTick } from 'vue';
+import { ref, onMounted } from 'vue';
 
 const videoUrl = ref('')
 const subsUrl = ref('')
@@ -36,17 +36,6 @@ function getSubsFile(e) {
     const outputText = subsrt.convert(text, { format: "vtt" });
     const blob = new Blob([outputText], { type: "text/vtt" });
     subsUrl.value = URL.createObjectURL(blob);
-  });
-}
-watch(subsUrl, async (newUrl) => {
-  await enableCaptions(newUrl);
-});
-
-async function enableCaptions(newUrl) {
-  await nextTick();
-
-  const trackEl = subsTrack.value;
-  if (!trackEl) return;
 
   trackEl.src = newUrl;
   trackEl.track.mode = 'showing';
