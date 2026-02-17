@@ -37,8 +37,11 @@ function getSubsFile(e) {
     const blob = new Blob([outputText], { type: "text/vtt" });
     subsUrl.value = URL.createObjectURL(blob);
 
-  trackEl.src = newUrl;
-  trackEl.track.mode = 'showing';
+    if (subsTrack.value) {
+      subsTrack.value.src = subsUrl.value;
+      subsTrack.value.track.mode = 'showing';
+    }
+  });
 }
 
 onMounted(() => {
