@@ -7,21 +7,17 @@ const subsTrack = ref(null);
 
 defineProps({
   videoPlaybackLabel: {
-    required: true, // required: passed from localized .md files
+    required: true,
     type: String
   },
   subtitlesLabel: {
-    required: true, // required: passed from localized .md files
+    required: true,
     type: String
   }
 })
 
 function getVideoFile(e) {
   setFile(e, videoUrl)
-}
-
-function getSubsFile(e) {
-  setFile(e, subsUrl)
 }
 
 function setFile(e, targetRef) {
@@ -31,6 +27,17 @@ function setFile(e, targetRef) {
   targetRef.value = URL.createObjectURL(file)
 }
 
+function getSubsFile(e) {
+  const [file] = e.target.files;
+  if (!file) return;
+
+  file.text().then(async text => {
+    const subsrt = (await import ("subsrt-ts")).default; // Lazy loading the subsrt-ts library
+    const outputText = subsrt.convert(text, { format: "vtt" });
+    const blob = new Blob([outputText], { type: "text/vtt" });
+    subsUrl.value = URL.createObjectURL(blob);
+  });
+}
 watch(subsUrl, async (newUrl) => {
   await enableCaptions(newUrl);
 });
@@ -59,7 +66,7 @@ onMounted(() => {
     <span>{{ videoPlaybackLabel }}</span><input style="" type="file" ref="file" @change="getVideoFile($event)" />
   </div>
    <div style="margin: 20px;">
-    <span>{{ subtitlesLabel }}</span><input style="" type="file" ref="file" accept=".vtt" @change="getSubsFile($event)" />
+    <span>{{ subtitlesLabel }}</span><input style="" type="file" ref="file" accept=".srt, .ssa, .ass, .sub, .sbv, .lrc, .vtt" @change="getSubsFile($event)" />
   </div>
 
   <div>
